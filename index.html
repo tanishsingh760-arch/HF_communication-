@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HELL FIRE ESP</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#101010;
+color:white;
+font-family:Arial,sans-serif;
+text-align:center;
+}
+header{
+background:#1c1c1c;
+padding:25px 10px;
+border-bottom:2px solid #d71920;
+}
+h1{color:#e21b23;margin:0}
+.subtitle{color:#aaa}
+.container{padding:20px}
+.room{
+background:#202020;
+padding:18px;
+border-radius:12px;
+margin:15px auto;
+max-width:450px;
+}
+.players{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+.player{
+background:#292929;
+padding:22px 5px;
+border-radius:10px;
+border:1px solid #444;
+}
+.player span{display:block;color:#aaa;margin-top:8px}
+button{
+background:#d71920;
+color:white;
+border:0;
+padding:14px 22px;
+border-radius:8px;
+font-size:16px;
+margin:8px;
+}
+button:active{background:#900}
+.status{color:#aaa;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>HELL FIRE ESP</h1>
+<p class="subtitle">TEAM COMMUNICATION SYSTEM</p>
+</header>
+
+<div class="container">
+<div class="room">
+<h2>TEAM VOICE ROOM</h2>
+<p>6 PLAYER COMMUNICATION</p>
+<p class="status" id="status">Room not connected</p>
+</div>
+
+<h3>TEAM MEMBERS</h3>
+<div class="players">
+<div class="player">PLAYER 1<span>Captain</span></div>
+<div class="player">PLAYER 2<span>Rusher</span></div>
+<div class="player">PLAYER 3<span>Support</span></div>
+<div class="player">PLAYER 4<span>Sniper</span></div>
+<div class="player">PLAYER 5<span>Secondary Rusher</span></div>
+<div class="player">PLAYER 6<span>IGL</span></div>
+</div>
+
+<div class="room">
+<h3>VOICE CONTROLS</h3>
+<button onclick="startMic()">ENABLE MICROPHONE</button>
+<button onclick="stopMic()">MUTE</button>
+<p id="micstatus" class="status">Microphone OFF</p>
+</div>
+</div>
+
+<script>
+let micStream;
+
+async function startMic(){
+try{
+micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+document.getElementById("micstatus").innerText="Microphone Enabled";
+}catch(e){
+document.getElementById("micstatus").innerText="Microphone permission required";
+}
+}
+
+function stopMic(){
+if(micStream){
+micStream.getTracks().forEach(track=>track.stop());
+micStream=null;
+}
+document.getElementById("micstatus").innerText="Microphone OFF";
+}
+</script>
+</body>
+</html>
