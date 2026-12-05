@@ -4,157 +4,244 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b0b">
 <title>HELL FIRE ESP</title>
+
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 body{
- margin:0;background:#090909;color:white;
- font-family:Arial,sans-serif;padding:18px
+  background:#090909;color:white;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
 }
-header{text-align:center;padding:20px 5px}
-h1{color:#ff2020;letter-spacing:3px}
-header p{color:#aaa}
+header{
+  padding:22px;text-align:center;
+  background:#151515;border-bottom:2px solid #b40000;
+}
+.logo{font-size:27px;font-weight:900;color:#ff2929}
+header p{font-size:11px;color:#aaa;margin-top:7px}
+.container{max-width:550px;margin:auto;padding:20px}
 .card{
- background:#171717;border:1px solid #333;
- border-radius:12px;padding:16px;margin:15px 0
+  background:#171717;border:1px solid #333;
+  border-radius:14px;padding:20px;margin-bottom:17px;
 }
-h2{color:#ff3030}
+h2{font-size:19px;margin-bottom:15px}
+p.sub{color:#aaa;font-size:13px;margin-bottom:15px}
 input,select{
- width:100%;padding:13px;margin:7px 0;
- background:#090909;color:white;
- border:1px solid #444;border-radius:7px
+  width:100%;padding:14px;margin:7px 0;
+  background:#252525;border:1px solid #444;
+  border-radius:8px;color:white;font-size:15px;
 }
 button{
- background:#e51c24;color:white;border:0;
- padding:12px;border-radius:7px;
- font-weight:bold;cursor:pointer
+  width:100%;padding:14px;margin-top:10px;
+  border:0;border-radius:8px;
+  background:#bd1010;color:white;
+  font-size:15px;font-weight:bold;
+  cursor:pointer;
 }
-.add{width:100%;margin-top:8px}
+button.secondary{background:#292929;border:1px solid #555}
+button.discord{background:#5865f2}
+button.facebook{background:#1877f2}
+button:disabled{opacity:.5}
+.games{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.game{
+  background:#252525;border:1px solid #444;
+  border-radius:9px;padding:15px;text-align:center;
+  cursor:pointer;
+}
+.game.active{border:2px solid #e21b1b;background:#351414}
+.players{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
 .player{
- background:#242424;padding:13px;
- border-radius:8px;margin:9px 0;
- display:flex;justify-content:space-between;
- align-items:center;gap:8px
+  padding:15px;background:#252525;
+  border:1px solid #444;border-radius:9px;
+  text-align:center;min-height:85px;
 }
-.player small{color:#aaa}
-.delete{background:#8c1111;padding:8px}
-.tag{color:#ff4444;font-size:12px}
-footer{text-align:center;color:#777;margin:30px 0}
+.player small{display:block;color:#aaa;margin-top:7px}
+.status{color:#20d47b;font-size:12px}
+.hidden{display:none}
+.note{font-size:12px;color:#aaa;line-height:1.6;margin-top:12px}
+footer{text-align:center;color:#777;font-size:12px;padding:25px}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>HELL FIRE ESP</h1>
-<p>OFFICIAL TEAM COMMUNICATION</p>
-<span class="tag">TACTICAL TEAM MANAGEMENT</span>
+  <div class="logo">🔥 HELL FIRE ESP</div>
+  <p>ONE APP • ALL GAMES • ONE TEAM</p>
 </header>
 
+<main class="container">
+
+<!-- LOGIN -->
+<section id="login" class="card">
+  <h2>Welcome to HELL FIRE ESP</h2>
+  <p class="sub">Sign in to your gaming communication platform.</p>
+
+  <button onclick="loginNotice('Google')">Continue with Google</button>
+  <button class="discord" onclick="loginNotice('Discord')">Continue with Discord</button>
+  <button class="facebook" onclick="loginNotice('Facebook')">Continue with Facebook</button>
+
+  <p class="note">
+    Social login buttons are interface previews. Real account authentication
+    must be connected before public launch.
+  </p>
+
+  <div style="margin-top:20px">
+    <input id="username" placeholder="Enter your player name">
+    <input id="uid" placeholder="Enter your gaming UID (optional)">
+    <button onclick="guestLogin()">Continue as Guest (Demo)</button>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="hidden">
+
 <div class="card">
-<h2>CAPTAIN PANEL</h2>
-<input id="captain" placeholder="Captain Name">
-<button onclick="saveCaptain()">SAVE CAPTAIN</button>
-<p id="captainDisplay">Captain: Not Set</p>
+  <h2>Welcome, <span id="welcomeName">Player</span></h2>
+  <p class="sub">Your gaming communication dashboard</p>
+  <button class="secondary" onclick="logout()">Logout</button>
 </div>
 
 <div class="card">
-<h2>ADD TEAM PLAYER</h2>
-<input id="name" placeholder="Player Name">
-<input id="uid" placeholder="Player UID">
-<select id="role">
-<option value="">Select Role</option>
-<option>IGL</option>
-<option>Rusher</option>
-<option>Secondary Rusher</option>
-<option>Support</option>
-<option>Sniper</option>
-<option>Flex</option>
-</select>
-<button class="add" onclick="addPlayer()">+ ADD PLAYER</button>
-<p id="message"></p>
+  <h2>Select Your Game</h2>
+  <div class="games">
+    <div class="game active" onclick="selectGame(this,'Free Fire')">🔥<br>Free Fire</div>
+    <div class="game" onclick="selectGame(this,'BGMI')">🎯<br>BGMI</div>
+    <div class="game" onclick="selectGame(this,'Call of Duty')">🎮<br>Call of Duty</div>
+    <div class="game" onclick="selectGame(this,'Valorant')">⚔️<br>Valorant</div>
+    <div class="game" onclick="selectGame(this,'Other Games')">🎲<br>Other Games</div>
+  </div>
+  <p class="note">Selected game: <span id="selectedGame">Free Fire</span></p>
 </div>
 
 <div class="card">
-<h2>TEAM ROSTER <span id="count">0/6</span></h2>
-<div id="players">
-<p>No players added yet.</p>
+  <h2>Create / Join Room</h2>
+  <input id="roomCode" placeholder="Enter Room ID to join">
+  <button onclick="joinRoom()">Join Room (Demo)</button>
+  <button class="secondary" onclick="createRoom()">Create Room (Demo)</button>
+  <p class="note">Demo rooms are stored only in this browser. Shared rooms require a backend service.</p>
 </div>
+
+<div id="room" class="card hidden">
+  <h2>Team Voice Room</h2>
+  <p class="sub">Room ID: <strong id="currentRoom"></strong></p>
+  <p class="sub">Maximum capacity: 6 players</p>
+
+  <div class="players" id="playerList"></div>
+
+  <button id="muteButton" onclick="toggleMute()">Mute Microphone</button>
+  <button class="secondary" onclick="leaveRoom()">Leave Room</button>
+
+  <p class="note">
+    Microphone control is a visual demo only. Live audio between players
+    will work after WebRTC and voice server integration.
+  </p>
 </div>
+
+</section>
+</main>
 
 <footer>
-HELL FIRE ESP © 2026<br>
-PLAY TO WIN. FIGHT AS ONE.
+  HELL FIRE ESP © 2026<br>
+  Built for Gamers • All Games Supported
 </footer>
 
 <script>
-let players = JSON.parse(localStorage.getItem("hfplayers") || "[]");
-let captain = localStorage.getItem("hfcaptain") || "";
+let playerName = "";
+let game = "Free Fire";
+let roomId = "";
+let muted = false;
+let players = [];
 
-function save(){
- localStorage.setItem("hfplayers",JSON.stringify(players));
+function loginNotice(provider){
+  alert(provider + " Login abhi connect nahi hua hai. Authentication setup next step mein hoga.");
 }
 
-function saveCaptain(){
- captain=document.getElementById("captain").value.trim();
- if(!captain)return alert("Enter captain name");
- localStorage.setItem("hfcaptain",captain);
- show();
+function guestLogin(){
+  const name = document.getElementById("username").value.trim();
+  if(!name){
+    alert("Please enter your player name.");
+    return;
+  }
+
+  playerName = name;
+  document.getElementById("welcomeName").textContent = name;
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
 }
 
-function addPlayer(){
- let name=document.getElementById("name").value.trim();
- let uid=document.getElementById("uid").value.trim();
- let role=document.getElementById("role").value;
-
- if(!name||!uid||!role)return alert("Fill all details");
- if(players.length>=6)return alert("Maximum 6 players allowed");
- players.push({name,uid,role});
- save();
- document.getElementById("name").value="";
- document.getElementById("uid").value="";
- document.getElementById("role").value="";
- document.getElementById("message").innerText="Player added!";
- show();
+function logout(){
+  playerName = "";
+  roomId = "";
+  players = [];
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("room").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
 }
 
-function removePlayer(index){
- if(confirm("Remove this player?")){
- players.splice(index,1);
- save();
- show();
- }
+function selectGame(element,name){
+  document.querySelectorAll(".game").forEach(g=>g.classList.remove("active"));
+  element.classList.add("active");
+  game = name;
+  document.getElementById("selectedGame").textContent = name;
 }
 
-function show(){
- document.getElementById("count").innerText=players.length+"/6";
- document.getElementById("captainDisplay").innerText=
- "Captain: "+(captain||"Not Set");
- document.getElementById("captain").value=captain;
-
- let area=document.getElementById("players");
- area.innerHTML="";
- if(players.length===0){
- area.innerHTML="<p>No players added yet.</p>";
- }
- players.forEach((p,i)=>{
- area.innerHTML+=`
- <div class="player">
- <div><b>${escapeHTML(p.name)}</b><br>
- <small>UID: ${escapeHTML(p.uid)}</small><br>
- <small>${escapeHTML(p.role)}</small></div>
- <button class="delete" onclick="removePlayer(${i})">DELETE</button>
- </div>`;
- });
+function createRoom(){
+  if(!playerName) return;
+  roomId = "HF" + Math.random().toString(36).substring(2,8).toUpperCase();
+  players = [playerName];
+  openRoom();
 }
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
- })[c]);
+function joinRoom(){
+  const code = document.getElementById("roomCode").value.trim().toUpperCase();
+  if(!code){
+    alert("Please enter a Room ID.");
+    return;
+  }
+  alert("This demo cannot join another user's room yet. Shared room service will be added next.");
 }
-show();
+
+function openRoom(){
+  document.getElementById("room").classList.remove("hidden");
+  document.getElementById("currentRoom").textContent = roomId;
+  renderPlayers();
+}
+
+function renderPlayers(){
+  const list = document.getElementById("playerList");
+  list.innerHTML = "";
+  for(let i=0;i<6;i++){
+    const name = players[i];
+    const div = document.createElement("div");
+    div.className = "player";
+    const strong = document.createElement("strong");
+    strong.textContent = name || "Empty Slot";
+    const small = document.createElement("small");
+    small.textContent = name ? "● Room member" : "Waiting for player";
+    if(name) small.className = "status";
+    div.append(strong,small);
+    list.appendChild(div);
+  }
+}
+
+function toggleMute(){
+  muted = !muted;
+  document.getElementById("muteButton").textContent =
+    muted ? "Unmute Microphone" : "Mute Microphone";
+}
+
+function leaveRoom(){
+  roomId = "";
+  players = [];
+  document.getElementById("room").classList.add("hidden");
+}
 </script>
+
 </body>
 </html>
-
