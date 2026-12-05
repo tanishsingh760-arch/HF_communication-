@@ -8,102 +8,153 @@
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;
-background:#101010;
-color:white;
-font-family:Arial,sans-serif;
-text-align:center;
+ margin:0;background:#090909;color:white;
+ font-family:Arial,sans-serif;padding:18px
 }
-header{
-background:#1c1c1c;
-padding:25px 10px;
-border-bottom:2px solid #d71920;
+header{text-align:center;padding:20px 5px}
+h1{color:#ff2020;letter-spacing:3px}
+header p{color:#aaa}
+.card{
+ background:#171717;border:1px solid #333;
+ border-radius:12px;padding:16px;margin:15px 0
 }
-h1{color:#e21b23;margin:0}
-.subtitle{color:#aaa}
-.container{padding:20px}
-.room{
-background:#202020;
-padding:18px;
-border-radius:12px;
-margin:15px auto;
-max-width:450px;
+h2{color:#ff3030}
+input,select{
+ width:100%;padding:13px;margin:7px 0;
+ background:#090909;color:white;
+ border:1px solid #444;border-radius:7px
 }
-.players{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:12px;
-}
-.player{
-background:#292929;
-padding:22px 5px;
-border-radius:10px;
-border:1px solid #444;
-}
-.player span{display:block;color:#aaa;margin-top:8px}
 button{
-background:#d71920;
-color:white;
-border:0;
-padding:14px 22px;
-border-radius:8px;
-font-size:16px;
-margin:8px;
+ background:#e51c24;color:white;border:0;
+ padding:12px;border-radius:7px;
+ font-weight:bold;cursor:pointer
 }
-button:active{background:#900}
-.status{color:#aaa;font-size:14px}
+.add{width:100%;margin-top:8px}
+.player{
+ background:#242424;padding:13px;
+ border-radius:8px;margin:9px 0;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px
+}
+.player small{color:#aaa}
+.delete{background:#8c1111;padding:8px}
+.tag{color:#ff4444;font-size:12px}
+footer{text-align:center;color:#777;margin:30px 0}
 </style>
 </head>
 <body>
+
 <header>
 <h1>HELL FIRE ESP</h1>
-<p class="subtitle">TEAM COMMUNICATION SYSTEM</p>
+<p>OFFICIAL TEAM COMMUNICATION</p>
+<span class="tag">TACTICAL TEAM MANAGEMENT</span>
 </header>
 
-<div class="container">
-<div class="room">
-<h2>TEAM VOICE ROOM</h2>
-<p>6 PLAYER COMMUNICATION</p>
-<p class="status" id="status">Room not connected</p>
+<div class="card">
+<h2>CAPTAIN PANEL</h2>
+<input id="captain" placeholder="Captain Name">
+<button onclick="saveCaptain()">SAVE CAPTAIN</button>
+<p id="captainDisplay">Captain: Not Set</p>
 </div>
 
-<h3>TEAM MEMBERS</h3>
-<div class="players">
-<div class="player">PLAYER 1<span>Captain</span></div>
-<div class="player">PLAYER 2<span>Rusher</span></div>
-<div class="player">PLAYER 3<span>Support</span></div>
-<div class="player">PLAYER 4<span>Sniper</span></div>
-<div class="player">PLAYER 5<span>Secondary Rusher</span></div>
-<div class="player">PLAYER 6<span>IGL</span></div>
+<div class="card">
+<h2>ADD TEAM PLAYER</h2>
+<input id="name" placeholder="Player Name">
+<input id="uid" placeholder="Player UID">
+<select id="role">
+<option value="">Select Role</option>
+<option>IGL</option>
+<option>Rusher</option>
+<option>Secondary Rusher</option>
+<option>Support</option>
+<option>Sniper</option>
+<option>Flex</option>
+</select>
+<button class="add" onclick="addPlayer()">+ ADD PLAYER</button>
+<p id="message"></p>
 </div>
 
-<div class="room">
-<h3>VOICE CONTROLS</h3>
-<button onclick="startMic()">ENABLE MICROPHONE</button>
-<button onclick="stopMic()">MUTE</button>
-<p id="micstatus" class="status">Microphone OFF</p>
+<div class="card">
+<h2>TEAM ROSTER <span id="count">0/6</span></h2>
+<div id="players">
+<p>No players added yet.</p>
 </div>
 </div>
+
+<footer>
+HELL FIRE ESP © 2026<br>
+PLAY TO WIN. FIGHT AS ONE.
+</footer>
 
 <script>
-let micStream;
+let players = JSON.parse(localStorage.getItem("hfplayers") || "[]");
+let captain = localStorage.getItem("hfcaptain") || "";
 
-async function startMic(){
-try{
-micStream=await navigator.mediaDevices.getUserMedia({audio:true});
-document.getElementById("micstatus").innerText="Microphone Enabled";
-}catch(e){
-document.getElementById("micstatus").innerText="Microphone permission required";
-}
+function save(){
+ localStorage.setItem("hfplayers",JSON.stringify(players));
 }
 
-function stopMic(){
-if(micStream){
-micStream.getTracks().forEach(track=>track.stop());
-micStream=null;
+function saveCaptain(){
+ captain=document.getElementById("captain").value.trim();
+ if(!captain)return alert("Enter captain name");
+ localStorage.setItem("hfcaptain",captain);
+ show();
 }
-document.getElementById("micstatus").innerText="Microphone OFF";
+
+function addPlayer(){
+ let name=document.getElementById("name").value.trim();
+ let uid=document.getElementById("uid").value.trim();
+ let role=document.getElementById("role").value;
+
+ if(!name||!uid||!role)return alert("Fill all details");
+ if(players.length>=6)return alert("Maximum 6 players allowed");
+ players.push({name,uid,role});
+ save();
+ document.getElementById("name").value="";
+ document.getElementById("uid").value="";
+ document.getElementById("role").value="";
+ document.getElementById("message").innerText="Player added!";
+ show();
 }
+
+function removePlayer(index){
+ if(confirm("Remove this player?")){
+ players.splice(index,1);
+ save();
+ show();
+ }
+}
+
+function show(){
+ document.getElementById("count").innerText=players.length+"/6";
+ document.getElementById("captainDisplay").innerText=
+ "Captain: "+(captain||"Not Set");
+ document.getElementById("captain").value=captain;
+
+ let area=document.getElementById("players");
+ area.innerHTML="";
+ if(players.length===0){
+ area.innerHTML="<p>No players added yet.</p>";
+ }
+ players.forEach((p,i)=>{
+ area.innerHTML+=`
+ <div class="player">
+ <div><b>${escapeHTML(p.name)}</b><br>
+ <small>UID: ${escapeHTML(p.uid)}</small><br>
+ <small>${escapeHTML(p.role)}</small></div>
+ <button class="delete" onclick="removePlayer(${i})">DELETE</button>
+ </div>`;
+ });
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+show();
 </script>
 </body>
 </html>
+
